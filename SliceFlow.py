@@ -1,4 +1,12 @@
 #Ahmed Farah, 12/1/2026.
+"""
+SliceFlow is an interactive pizza-ordering application.
+It lets the customer choose a preset pizza or build a custom pizza,
+then add sides, desserts, drinks, and dipping sauces to the order.
+"""
+
+# Dictionaries store menu items by a number that the customer can enter.
+# Each item contains its name, price, and tier in the pricing system.
 
 crust_types = {
     1: {"name": "Hand-Tossed", "price": 12.99, "tier": "Middle Range"},
@@ -16,6 +24,10 @@ pizza_types = {
     5: {"name": "Pepperoni Pizza", "toppings": ["Pepperoni", "Mozzarella"], "price": 14.99, "tier": "Middle Range"},
     6: {"name": "Vegetarian Pizza", "toppings": ["Mushrooms", "Green Peppers", "Red Onions", "Black Olives", "Spinach", "Tomatoes"], "price": 15.99, "tier": "Middle Range"},
     7: {"name": "Taco Pizza", "toppings": ["Beef", "Tomatoes", "Red Onions", "Black Olives", "Mozzarella"], "price": 18.99, "tier": "High-End"},
+    8: {"name": "Pesto Chicken Pizza", "toppings": ["Pesto Sauce", "Grilled Chicken", "Mozzarella", "Spinach"], "price": 19.49, "tier": "High-End"},
+    9: {"name": "Alfredo Chicken Pizza", "toppings": ["Alfredo Sauce", "Grilled Chicken", "Mozzarella", "Spinach"], "price": 19.49, "tier": "High-End"},
+    10: {"name": "Buffalo Chicken Pizza", "toppings": ["Buffalo Sauce", "Grilled Chicken", "Mozzarella", "Red Onions"], "price": 18.99, "tier": "High-End"},
+    11: {"name": "Barbecue Chicken Pizza", "toppings": ["Barbecue Sauce", "Grilled Chicken", "Mozzarella", "Red Onions"], "price": 18.49, "tier": "Middle Range"},
 }
 
 sides = {
@@ -57,6 +69,10 @@ dipping_sauces = {
     5: {"name": "Hot Honey", "price": 2.49, "tier": "High-End"},
 }
 
+# Add a pizza menu number here when that pizza runs out.
+# For example, sold_out_pizza_numbers = {8, 10}
+sold_out_pizza_numbers = set()
+
 
 class AddToppings:
     toppings_types = {
@@ -83,6 +99,7 @@ class AddToppings:
     }
 
     def add_topping(self, topping):
+        """Return True if topping belongs to one of the available topping categories."""
         for category in self.toppings_types.values():
             if topping in category:
                 return True
@@ -90,12 +107,14 @@ class AddToppings:
 
     @staticmethod
     def print_numbered_menu(items, heading):
+        """Display a numbered menu with each item's name, price, and pricing tier."""
         print(f"\n{heading}")
         for number, item in items.items():
             print(f"{number}. {item['name']} - ${item['price']:.2f} - {item['tier']}")
 
     @staticmethod
     def get_choice(items, heading):
+        """Repeatedly display a menu and validate a customer's numeric choice."""
         while True:
             AddToppings.print_numbered_menu(items, heading)
             try:
@@ -111,12 +130,28 @@ class AddToppings:
             return choice
 
     def pizza_types(self):
-        choice = self.get_choice(pizza_types, "Pizza Types")
-        print(f"Selected Pizza: {pizza_types[choice]['name']}")
-        print("Toppings:", ", ".join(pizza_types[choice]["toppings"]))
-        return pizza_types[choice]
+        """Let the customer repeatedly choose an available preset pizza."""
+        while True:
+            choice = self.get_choice(pizza_types, "Pizza Types")
+
+            if choice in sold_out_pizza_numbers:
+                sold_out_name = pizza_types[choice]["name"]
+                print(f"\nSorry, the {sold_out_name} is currently sold out.")
+                print("Please choose from one of our other pizza choices, or add a side, dessert, drink, or dipping sauce to your order.")
+
+                print("\nAvailable Pizza Choices:")
+                for pizza_number, pizza in pizza_types.items():
+                    if pizza_number not in sold_out_pizza_numbers:
+                        print(f"{pizza_number}. {pizza['name']} - ${pizza['price']:.2f} - {pizza['tier']}")
+
+                continue
+
+            print(f"Selected Pizza: {pizza_types[choice]['name']}")
+            print("Toppings:", ", ".join(pizza_types[choice]["toppings"]))
+            return pizza_types[choice]
 
     def build_pizza(self):
+        """Build a custom pizza by selecting a crust, sauce, and multiple toppings."""
         selected_items = []
         total = 0.0
 
@@ -173,19 +208,24 @@ class AddToppings:
         }
 
     def print_sides(self):
+        """Print the complete numbered sides menu."""
         self.print_numbered_menu(sides, "3. Sides")
 
     def print_desserts(self):
+        """Print the complete numbered desserts menu."""
         self.print_numbered_menu(desserts, "4. Desserts")
 
     def print_drinks(self):
+        """Print the complete numbered drinks menu."""
         self.print_numbered_menu(drinks, "5. Drinks")
 
     def print_dipping_sauces(self):
+        """Print the complete numbered dipping-sauce menu."""
         self.print_numbered_menu(dipping_sauces, "6. Dipping Sauces")
 
 
 def yes_or_no(prompt):
+    """Ask a yes-or-no question and return True or False after validating the response."""
     while True:
         answer = input(prompt).strip().lower()
         if answer in ("yes", "y"):
@@ -196,6 +236,7 @@ def yes_or_no(prompt):
 
 
 def take_order():
+    """Run the full ordering process, calculate the total, and display the final order."""
     menu = AddToppings()
     print("Welcome to SliceFlow!")
     print("Which kind of pizza would you like to order?")
@@ -246,11 +287,14 @@ def take_order():
         ordered_items.append(dipping_sauce)
         order_total += dipping_sauce["price"]
 
+    # Display every item the customer selected and print the final order total.
     print("\nYour Order")
     for item in ordered_items:
         print(f"- {item['name']} - ${item['price']:.2f}")
     print(f"Total Price: ${order_total:.2f}")
+    print("Thank you for ordering from SliceFlow. Enjoy your meal!")
 
 
+# When this file is run directly, start the SliceFlow ordering process.
 if __name__ == "__main__":
     take_order()
